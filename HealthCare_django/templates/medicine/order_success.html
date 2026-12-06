@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed - CureNet Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm overflow-hidden">
+                <div class="p-4 p-md-5 text-center text-white" style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);">
+                    <div class="rounded-circle bg-white text-success d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 72px; height: 72px; font-size: 2rem;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h2 class="fw-bold mb-2">Order Placed Successfully!</h2>
+                    <p class="mb-0 opacity-90">Thank you for ordering from CureNet Pharmacy. Your medicines are being prepared.</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    {% if receipt %}
+                        <div class="row g-3 mb-4 p-3 rounded-3 bg-light border">
+                            <div class="col-md-6">
+                                <div class="small text-muted">Delivering To</div>
+                                <div class="fw-bold">{{ receipt.recipient }}</div>
+                                <div class="small text-secondary">{{ receipt.address }}</div>
+                                <div class="small text-secondary">Phone: {{ receipt.phone }}</div>
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <div class="small text-muted">Payment Method</div>
+                                <div class="fw-bold">{{ receipt.payment_method }}</div>
+                                <div class="small text-secondary">Placed: {{ receipt.placed_at }}</div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold text-uppercase small text-muted mb-3">Order Receipt</h6>
+                        <div class="table-responsive mb-4">
+                            <table class="table align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Medicine</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Price</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in receipt.items %}
+                                    <tr>
+                                        <td class="text-muted">#{{ item.order_id }}</td>
+                                        <td class="fw-semibold">{{ item.name }}</td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end">₹{{ item.unit_price }}</td>
+                                        <td class="text-end fw-bold">₹{{ item.line_total }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="text-end fw-bold">Total Paid / Payable:</td>
+                                        <td class="text-end fw-bold fs-5 text-primary">₹{{ receipt.total_amount }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="{% url 'my_medicine_orders' %}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-box-open me-2"></i>Track My Orders
+                        </a>
+                        <a href="{% url 'medicine_list' %}" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="fas fa-pills me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

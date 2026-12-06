@@ -1,0 +1,27 @@
+# Virtual environments
+venv/
+env/
+HealthCare_django/venv/
+HealthCare_flask/env/
+HealthCare_flask/HealthCare/venv/
+
+# Python cache
+*.pyc
+__pycache__/
+
+# Databases & local instance data
+db.sqlite3
+*.sqlite3
+*.db
+HealthCare_flask/HealthCare/instance/
+HealthCare_flask/HealthCare/appointments.json
+
+# Django static/media builds
+/staticfiles/
+/media/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

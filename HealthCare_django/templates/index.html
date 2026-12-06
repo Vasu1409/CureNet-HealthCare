@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}CureNet - Your Healthcare Management System{% endblock %}
+
+{% block content %}
+<section class="hero-section text-white">
+    <div class="container py-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-white text-primary px-3 py-2 rounded-pill mb-3 fw-semibold">
+                    <i class="fas fa-shield-alt me-1"></i> Trusted Digital Healthcare
+                </span>
+                <h1 class="display-4 fw-bold mb-3">Modern Healthcare, Simplified for You</h1>
+                <p class="lead opacity-90 mb-4">
+                    Book appointments with specialist doctors, access your medical records, and order verified medicines from one unified platform.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'patient_dashboard' %}" class="btn btn-light btn-lg px-4 text-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                        </a>
+                        <a href="{% url 'medicine_list' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-pills me-2"></i>Browse Pharmacy
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-light btn-lg px-4 text-primary">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                        <a href="{% url 'signup' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-white text-dark rounded-4 p-4 shadow-lg">
+                    <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-hospital-user me-2"></i>Everything in One Place</h5>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="rounded-circle bg-light p-2 text-primary"><i class="fas fa-calendar-check fa-fw"></i></div>
+                        <div>
+                            <div class="fw-semibold">Instant Appointment Booking</div>
+                            <small class="text-muted">Find hospitals and schedule consultations easily.</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="rounded-circle bg-light p-2 text-primary"><i class="fas fa-pills fa-fw"></i></div>
+                        <div>
+                            <div class="fw-semibold">Online Medicine Pharmacy</div>
+                            <small class="text-muted">Live stock visibility, cart checkout, and order tracking.</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="rounded-circle bg-light p-2 text-primary"><i class="fas fa-file-medical fa-fw"></i></div>
+                        <div>
+                            <div class="fw-semibold">Secure Health Records</div>
+                            <small class="text-muted">Review past treatments and prescriptions anytime.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-4">
+    <section class="mb-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Our Services</h2>
+            <p class="text-muted">Comprehensive care tools designed for patients and healthcare administrators</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background-color: #f0fdfa;">
+                            <i class="fas fa-calendar-check fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Appointment Booking</h5>
+                        <p class="card-text text-muted small">Book, reschedule, or manage appointments with top doctors across partner hospitals.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background-color: #f0fdfa;">
+                            <i class="fas fa-user-md fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Doctor Consultations</h5>
+                        <p class="card-text text-muted small">Explore specialist profiles, experience, and transparent consultation fees.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background-color: #f0fdfa;">
+                            <i class="fas fa-pills fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Medicine Store</h5>
+                        <p class="card-text text-muted small">Browse verified medicines, manage your cart, choose payment methods, and track orders.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background-color: #f0fdfa;">
+                            <i class="fas fa-notes-medical fa-2x text-primary"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Health Records</h5>
+                        <p class="card-text text-muted small">Access and review your medical history and treatment summaries securely.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="text-center mb-4 p-5 rounded-4 border" style="background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);">
+        <h2 class="fw-bold mb-2">Ready to take control of your healthcare?</h2>
+        <p class="lead text-muted mb-4">Join CureNet today and experience seamless digital healthcare management.</p>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-lg px-4">Get Started Now</a>
+        {% else %}
+            <a href="{% url 'patient_dashboard' %}" class="btn btn-primary btn-lg px-4">Open Patient Dashboard</a>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

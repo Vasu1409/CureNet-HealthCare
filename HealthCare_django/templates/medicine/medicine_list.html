@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+{% load api_tags %}
+
+{% block title %}CureNet Pharmacy - Order Medicines{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pharmacy-hero {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 65%, #14b8a6 100%);
+        color: #ffffff;
+        padding: 36px 0;
+        margin-bottom: 28px;
+    }
+    .filter-toolbar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 20px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .medicine-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        overflow: hidden;
+    }
+    .medicine-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px rgba(15, 118, 110, 0.12);
+        border-color: #99f6e4;
+    }
+    .med-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: #f0fdfa;
+        color: #0f766e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+    .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f8fafc;
+    }
+    .qty-stepper button {
+        border: none;
+        background: transparent;
+        width: 34px;
+        height: 36px;
+        font-weight: 700;
+        color: #0f172a;
+        transition: background-color 0.15s;
+    }
+    .qty-stepper button:hover {
+        background-color: #e2e8f0;
+    }
+    .qty-stepper input {
+        width: 44px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-weight: 600;
+        padding: 0;
+    }
+    .qty-stepper input:focus {
+        outline: none;
+    }
+    .price-tag {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .stock-pill {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.32rem 0.7rem;
+        border-radius: 999px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pharmacy-hero">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-white text-primary rounded-pill px-3 py-2 mb-2 fw-semibold">
+                    <i class="fas fa-prescription-bottle-alt me-1"></i> CureNet Pharmacy
+                </span>
+                <h1 class="h2 fw-bold mb-1">Order Verified Medicines</h1>
+                <p class="mb-0 opacity-90">Live inventory, transparent pricing, and fast doorstep delivery.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'my_medicine_orders' %}" class="btn btn-outline-light">
+                    <i class="fas fa-box-open me-1"></i> My Orders
+                </a>
+                <a href="{% url 'view_cart' %}" class="btn btn-light text-primary fw-bold px-3">
+                    <i class="fas fa-shopping-cart me-1"></i> View Cart
+                    {% if cart_count > 0 %}
+                        <span class="badge bg-primary text-white rounded-pill ms-1">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container pb-5">
+    {% if user.is_staff %}
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="fas fa-{% if edit_id %}edit{% else %}plus-circle{% endif %} me-2"></i>
+                {% if edit_id %}Edit Medicine{% else %}Inventory Management (Admin){% endif %}
+            </h5>
+            {% if not edit_id %}
+            <button class="btn btn-sm btn-light text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#adminMedForm" aria-expanded="false">
+                <i class="fas fa-sliders-h me-1"></i> Toggle Form
+            </button>
+            {% endif %}
+        </div>
+        <div id="adminMedForm" class="collapse {% if edit_id or form.errors %}show{% endif %}">
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'medicine_list' %}">
+                    {% csrf_token %}
+                    {% if edit_id %}
+                        <input type="hidden" name="medicine_id" value="{{ edit_id }}">
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">Medicine Name</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<small class="text-danger">{{ form.name.errors }}</small>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.price.id_for_label }}" class="form-label fw-semibold">Price (₹)</label>
+                            {{ form.price }}
+                            {% if form.price.errors %}<small class="text-danger">{{ form.price.errors }}</small>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.stock.id_for_label }}" class="form-label fw-semibold">Stock Available</label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}<small class="text-danger">{{ form.stock.errors }}</small>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description & Dosage Notes</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<small class="text-danger">{{ form.description.errors }}</small>{% endif %}
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+                        {% if edit_id %}
+                            <button type="submit" name="edit_medicine" class="btn btn-primary px-4">
+                                <i class="fas fa-save me-1"></i> Update Medicine
+                            </button>
+                            <a href="{% url 'medicine_list' %}" class="btn btn-outline-secondary">Cancel Edit</a>
+                        {% else %}
+                            <button type="submit" name="add_medicine" class="btn btn-success px-4">
+                                <i class="fas fa-plus me-1"></i> Add Medicine
+                            </button>
+                            <a href="{% url 'fetch_external_medicines' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-cloud-download-alt me-1"></i> Import from DailyMed API
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search, Filter & Sort Toolbar -->
+    <form method="get" action="{% url 'medicine_list' %}" class="filter-toolbar mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" value="{{ query }}" placeholder="Search by medicine name or description..." class="form-control border-start-0">
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <select name="stock" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {% if stock_filter == 'all' %}selected{% endif %}>All Stock Status</option>
+                    <option value="in_stock" {% if stock_filter == 'in_stock' %}selected{% endif %}>In Stock Only</option>
+                    <option value="low_stock" {% if stock_filter == 'low_stock' %}selected{% endif %}>Low Stock (10 or fewer)</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <select name="sort" class="form-select" onchange="this.form.submit()">
+                    <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort: A–Z</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="stock_desc" {% if sort_by == 'stock_desc' %}selected{% endif %}>Highest Stock</option>
+                </select>
+            </div>
+            <div class="col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+                {% if query or stock_filter != 'all' or sort_by != 'name' %}
+                    <a href="{% url 'medicine_list' %}" class="btn btn-outline-secondary" title="Reset Filters">
+                        <i class="fas fa-undo"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <!-- Medicines Grid -->
+    <div class="row g-4">
+        {% for med in medicines %}
+            {% with in_cart=cart_quantities|get_item:med.id %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 medicine-card mb-0">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="med-icon-box">
+                                    <i class="fas fa-capsules"></i>
+                                </div>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-1">{{ med.name }}</h5>
+                                    {% if in_cart > 0 %}
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                                            <i class="fas fa-check-circle me-1"></i>{{ in_cart }} in cart
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if med.stock > 10 %}
+                                <span class="stock-pill bg-success-subtle text-success">In Stock ({{ med.stock }})</span>
+                            {% elif med.stock > 0 %}
+                                <span class="stock-pill bg-warning-subtle text-warning-emphasis">Only {{ med.stock }} left</span>
+                            {% else %}
+                                <span class="stock-pill bg-danger-subtle text-danger">Out of Stock</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="card-text text-muted small flex-grow-1 mb-3">
+                            {{ med.description|default:"Standard pharmacy formulation."|truncatewords:22 }}
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-3">
+                            <div>
+                                <div class="text-muted small">Unit Price</div>
+                                <div class="price-tag">₹{{ med.price }}</div>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-light text-primary fw-semibold view-med-details"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#medicineDetailModal"
+                                    data-name="{{ med.name }}"
+                                    data-price="₹{{ med.price }}"
+                                    data-stock="{{ med.stock }}"
+                                    data-description="{{ med.description|default:'No additional description provided.' }}">
+                                <i class="fas fa-info-circle me-1"></i> Details
+                            </button>
+                        </div>
+
+                        {% if med.stock > 0 %}
+                            <form method="POST" action="{% url 'add_to_cart' med.id %}">
+                                {% csrf_token %}
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="qty-stepper">
+                                        <button type="button" class="qty-dec" aria-label="Decrease quantity">-</button>
+                                        <input type="number" name="quantity" min="1" max="{{ med.stock }}" value="1" readonly>
+                                        <button type="button" class="qty-inc" aria-label="Increase quantity">+</button>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary flex-grow-1">
+                                        <i class="fas fa-cart-plus me-1"></i> Add
+                                    </button>
+                                    <button type="submit" name="buy_now" value="1" class="btn btn-outline-primary" title="Buy Now">
+                                        Buy
+                                    </button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                <i class="fas fa-ban me-1"></i> Currently Unavailable
+                            </button>
+                        {% endif %}
+
+                        {% if user.is_staff %}
+                        <div class="d-flex justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+                            <a href="{% url 'medicine_list' %}?edit_id={{ med.id }}" class="btn btn-outline-warning btn-sm flex-grow-1">
+                                <i class="fas fa-edit me-1"></i> Edit
+                            </a>
+                            <form method="POST" action="{% url 'delete_medicine' med.id %}" class="flex-grow-1"
+                                  onsubmit="return confirm('Are you sure you want to delete {{ med.name|escapejs }}?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fas fa-trash me-1"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+        {% empty %}
+            <div class="col-12">
+                <div class="card p-5 text-center">
+                    <div class="mb-3 text-muted"><i class="fas fa-pills fa-3x opacity-50"></i></div>
+                    <h4 class="fw-bold">No medicines found</h4>
+                    <p class="text-muted mb-3">Try clearing your search or choosing a different stock filter.</p>
+                    <div>
+                        <a href="{% url 'medicine_list' %}" class="btn btn-primary">Show All Medicines</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Medicine Detail Modal -->
+<div class="modal fade" id="medicineDetailModal" tabindex="-1" aria-labelledby="medicineDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-primary" id="medicineDetailLabel">Medicine Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <h4 id="modalMedName" class="fw-bold mb-2"></h4>
+                <div class="d-flex gap-3 mb-3">
+                    <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2" id="modalMedPrice"></span>
+                    <span class="badge bg-light text-dark border fs-6 px-3 py-2" id="modalMedStock"></span>
+                </div>
+                <h6 class="text-muted text-uppercase small fw-bold">Description</h6>
+                <p id="modalMedDesc" class="mb-0 text-secondary"></p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.qty-stepper').forEach(stepper => {
+        const input = stepper.querySelector('input');
+        const decBtn = stepper.querySelector('.qty-dec');
+        const incBtn = stepper.querySelector('.qty-inc');
+        const maxVal = parseInt(input.getAttribute('max'), 10) || 1;
+
+        decBtn.addEventListener('click', () => {
+            const val = parseInt(input.value, 10) || 1;
+            if (val > 1) input.value = val - 1;
+        });
+        incBtn.addEventListener('click', () => {
+            const val = parseInt(input.value, 10) || 1;
+            if (val < maxVal) input.value = val + 1;
+        });
+    });
+
+    document.querySelectorAll('.view-med-details').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('modalMedName').textContent = btn.dataset.name;
+            document.getElementById('modalMedPrice').textContent = btn.dataset.price;
+            document.getElementById('modalMedStock').textContent = btn.dataset.stock + ' units in stock';
+            document.getElementById('modalMedDesc').textContent = btn.dataset.description;
+        });
+    });
+</script>
+{% endblock %}

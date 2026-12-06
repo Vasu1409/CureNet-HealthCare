@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - CureNet Pharmacy{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-option {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        transition: border-color 0.2s, background-color 0.2s;
+    }
+    .payment-option:hover {
+        border-color: #99f6e4;
+    }
+    .payment-option.selected {
+        border-color: #0f766e;
+        background-color: #f0fdfa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-shield-alt text-primary me-2"></i>Pharmacy Checkout</h2>
+            <p class="text-muted mb-0">Enter your delivery details and select a payment method.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 small fw-semibold">
+            <a href="{% url 'view_cart' %}" class="badge bg-light text-primary border text-decoration-none rounded-pill px-3 py-2">1. Cart</a>
+            <i class="fas fa-chevron-right text-muted"></i>
+            <span class="badge bg-primary rounded-pill px-3 py-2">2. Delivery &amp; Payment</span>
+            <i class="fas fa-chevron-right text-muted"></i>
+            <span class="badge bg-light text-muted border rounded-pill px-3 py-2">3. Confirmed</span>
+        </div>
+    </div>
+
+    <form method="POST" action="{% url 'checkout' %}" id="checkoutForm">
+        {% csrf_token %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <!-- Delivery Details -->
+                <div class="card mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="fas fa-map-marker-alt text-primary me-2"></i>Delivery Address</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="full_name" class="form-label fw-semibold">Recipient Full Name *</label>
+                                <input type="text" id="full_name" name="full_name" class="form-control"
+                                       value="{{ form_data.full_name }}" placeholder="Enter full name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Contact Phone (10 digits) *</label>
+                                <input type="tel" id="phone" name="phone" class="form-control"
+                                       value="{{ form_data.phone }}" placeholder="e.g., 9876543210" maxlength="15" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="address" class="form-label fw-semibold">Street Address / House / Flat No. *</label>
+                                <textarea id="address" name="address" rows="2" class="form-control"
+                                          placeholder="House/Flat No., Street, Landmark" required>{{ form_data.address }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="city" class="form-label fw-semibold">City *</label>
+                                <input type="text" id="city" name="city" class="form-control"
+                                       value="{{ form_data.city }}" placeholder="Enter city" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="pincode" class="form-label fw-semibold">PIN Code</label>
+                                <input type="text" id="pincode" name="pincode" class="form-control"
+                                       value="{{ form_data.pincode }}" placeholder="6-digit PIN code" maxlength="6">
+                            </div>
+                            <div class="col-12">
+                                <label for="notes" class="form-label fw-semibold">Delivery Instructions (Optional)</label>
+                                <input type="text" id="notes" name="notes" class="form-control"
+                                       value="{{ form_data.notes }}" placeholder="e.g., Leave at reception or call on arrival">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="fas fa-credit-card text-primary me-2"></i>Payment Method</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="payment-option d-flex align-items-center gap-3 w-100">
+                                    <input type="radio" name="payment_method" value="cod" class="form-check-input mt-0"
+                                           {% if form_data.payment_method == 'cod' or not form_data.payment_method %}checked{% endif %}>
+                                    <div>
+                                        <div class="fw-bold"><i class="fas fa-money-bill-wave text-success me-1"></i> Cash on Delivery</div>
+                                        <small class="text-muted">Pay when medicines arrive</small>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-option d-flex align-items-center gap-3 w-100">
+                                    <input type="radio" name="payment_method" value="upi" class="form-check-input mt-0"
+                                           {% if form_data.payment_method == 'upi' %}checked{% endif %}>
+                                    <div>
+                                        <div class="fw-bold"><i class="fas fa-mobile-alt text-primary me-1"></i> UPI Instant Pay</div>
+                                        <small class="text-muted">GPay, PhonePe, Paytm, BHIM</small>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-option d-flex align-items-center gap-3 w-100">
+                                    <input type="radio" name="payment_method" value="card" class="form-check-input mt-0"
+                                           {% if form_data.payment_method == 'card' %}checked{% endif %}>
+                                    <div>
+                                        <div class="fw-bold"><i class="far fa-credit-card text-primary me-1"></i> Credit / Debit Card</div>
+                                        <small class="text-muted">Visa, Mastercard, RuPay</small>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-option d-flex align-items-center gap-3 w-100">
+                                    <input type="radio" name="payment_method" value="netbanking" class="form-check-input mt-0"
+                                           {% if form_data.payment_method == 'netbanking' %}checked{% endif %}>
+                                    <div>
+                                        <div class="fw-bold"><i class="fas fa-university text-primary me-1"></i> Net Banking</div>
+                                        <small class="text-muted">All major Indian banks</small>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Conditional UPI Section -->
+                        <div id="upiFields" class="p-3 rounded-3 bg-light border mt-3 d-none">
+                            <label for="upi_id" class="form-label fw-semibold">UPI ID *</label>
+                            <input type="text" id="upi_id" name="upi_id" class="form-control"
+                                   value="{{ form_data.upi_id }}" placeholder="yourname@okaxis">
+                        </div>
+
+                        <!-- Conditional Card Section -->
+                        <div id="cardFields" class="p-3 rounded-3 bg-light border mt-3 d-none">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="card_number" class="form-label fw-semibold">Card Number (16 digits) *</label>
+                                    <input type="text" id="card_number" name="card_number" class="form-control"
+                                           placeholder="1234567812345678" maxlength="16">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="expiry" class="form-label fw-semibold">Expiry (MM/YY) *</label>
+                                    <input type="text" id="expiry" name="expiry" class="form-control"
+                                           placeholder="08/28" maxlength="5">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cvv" class="form-label fw-semibold">CVV (3 digits) *</label>
+                                    <input type="password" id="cvv" name="cvv" class="form-control"
+                                           placeholder="123" maxlength="3">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Sidebar -->
+            <div class="col-lg-4">
+                <div class="card sticky-top" style="top: 88px;">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">Order Summary ({{ total_items }} items)</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <ul class="list-group list-group-flush mb-3">
+                            {% for item in cart_items %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-semibold">{{ item.medicine.name }}</div>
+                                    <small class="text-muted">Qty: {{ item.quantity }} &times; ₹{{ item.medicine.price }}</small>
+                                </div>
+                                <span class="fw-semibold">₹{{ item.total_price }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span>₹{{ total_amount }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Delivery Fee</span>
+                            <span class="text-success fw-semibold">FREE</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-bold fs-5">Grand Total</span>
+                            <span class="fw-bold fs-4 text-primary">₹{{ total_amount }}</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-check-circle me-1"></i> Place Order (₹{{ total_amount }})
+                        </button>
+                        <a href="{% url 'view_cart' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-arrow-left me-1"></i> Back to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function syncPaymentUI() {
+        const selected = document.querySelector('input[name="payment_method"]:checked')?.value || 'cod';
+        document.querySelectorAll('.payment-option').forEach(label => {
+            const radio = label.querySelector('input[type="radio"]');
+            label.classList.toggle('selected', radio.checked);
+        });
+
+        const upiBox = document.getElementById('upiFields');
+        const cardBox = document.getElementById('cardFields');
+        const upiInput = document.getElementById('upi_id');
+        const cardInputs = cardBox.querySelectorAll('input');
+
+        upiBox.classList.toggle('d-none', selected !== 'upi');
+        cardBox.classList.toggle('d-none', selected !== 'card');
+
+        upiInput.required = (selected === 'upi');
+        cardInputs.forEach(inp => inp.required = (selected === 'card'));
+    }
+
+    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+        radio.addEventListener('change', syncPaymentUI);
+    });
+    syncPaymentUI();
+</script>
+{% endblock %}
